@@ -1,7 +1,7 @@
 # Samsung Health — research notes
 
-**APK:** `rea/source/Samsung_Health_base.apk` (~354 MB, local only)  
-**Method:** selective REA `inspect-android-package` + keyword/URL scan (no full decompile dump).
+**Package:** `com.sec.android.app.shealth`  
+**Method:** selective package inspect + keyword/URL scan (no full decompile dump).
 
 ## Package
 
@@ -46,5 +46,5 @@
 
 | Date | Command | Result summary |
 |------|---------|----------------|
-| 2026-11-02 | `rea inspect-android-package Samsung_Health_base.apk` | `com.sec.android.app.shealth` 7.00.6.011; ~66k classes |
+| 2026-11-02 | Package inspect | `com.sec.android.app.shealth` 7.00.6.011; ~66k classes |
 | 2026-11-02 | Keyword + URL scan | Food/NutritionPlus, steps, sleep, HR, workouts; Samsung Health APIs |

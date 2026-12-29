@@ -8,7 +8,7 @@
 | DB | PostgreSQL 16 | docker-compose |
 | Auth | SimpleJWT (access + refresh) | ADR-001 |
 | Mobile | Expo + Expo Router | ADR-002 |
-| HTTP (mobile) | fetch helper | Lesson 1+ |
+| HTTP (mobile) | fetch helper | Working |
 | Charts | TBD when Progress screen ships | later ADR |
 
 See [../adr/](../adr/).

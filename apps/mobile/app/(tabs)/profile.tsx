@@ -9,7 +9,7 @@ export default function ProfileScreen() {
     <View style={styles.wrap}>
       <Text style={styles.title}>Profile</Text>
       <Text style={styles.sub}>{user?.email}</Text>
-      <Text style={styles.hint}>Lesson later — onboarding BMI (UC2)</Text>
+      <Text style={styles.hint}>Health profile is not connected yet.</Text>
     </View>
   );
 }

@@ -31,9 +31,7 @@ ios/
 *.jks
 *.keystore
 
-# local reverse-engineering only (never commit)
-rea/source/*
-!rea/source/.gitkeep
+# packages
 *.apk
 *.xapk
 *.apks
@@ -50,5 +48,5 @@ Thumbs.db
 # docker
 postgres_data/
 
-# personal exam cheat sheet (never publish)
-cheatsheet/
+# branding
+claude-handout/*

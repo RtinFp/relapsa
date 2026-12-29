@@ -85,7 +85,7 @@ Then set `DATABASE_URL=postgres://relapsa:relapsa@127.0.0.1:5432/relapsa` in `ap
 
 ## More docs
 
-[docs/INDEX.md](docs/INDEX.md) · [research](docs/research/) · [sessions](docs/sessions/) · [ADRs](docs/adr/)
+[docs/INDEX.md](docs/INDEX.md) · [research](docs/research/) · [sessions](docs/sessions/) · [ADRs](docs/adr/) · [UI handout](claude-handout/README.md)
 
 ## TODO
 

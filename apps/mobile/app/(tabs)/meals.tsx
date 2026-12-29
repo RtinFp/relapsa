@@ -4,7 +4,7 @@ export default function MealsScreen() {
   return (
     <View style={styles.wrap}>
       <Text style={styles.title}>Meals</Text>
-      <Text style={styles.sub}>Lesson later — UC3 meal log</Text>
+      <Text style={styles.sub}>Meal log is not connected yet.</Text>
     </View>
   );
 }

@@ -21,7 +21,7 @@ Android emulator: `http://10.0.2.2:8000/api/v1`.
 | Screen | Route | Status |
 |--------|-------|--------|
 | Login / Register | `app/(auth)/login.tsx`, `register.tsx` | Working |
-| Home | `app/(tabs)/index.tsx` | Working (`/auth/me/`) |
+| Home | `app/(tabs)/index.tsx` | Session only; dashboard not connected |
 | Meals | `app/(tabs)/meals.tsx` | Placeholder |
 | Activities | `app/(tabs)/activities.tsx` | Placeholder |
 | Progress | `app/(tabs)/progress.tsx` | Placeholder |

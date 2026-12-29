@@ -25,34 +25,27 @@ The professor assigns work **per session** (جلسه / day 01, 02, 03…).
 | Class diagram | `docs/04-class-diagram.md` |
 | Database tables / ER | `docs/05-database-tables.md` |
 | Diagram images | `docs/images/` |
-| Competitive notes (no APKs, no decompile dumps) | `docs/research/` |
+| Competitive notes | `docs/research/` |
+| Product / UI brief | `claude-handout/README.md` |
+| Branding master kit | `claude-handout/Relapsa-Branding/` |
 | API | `apps/api/` (Django) |
 | Mobile | `apps/mobile/` (Expo) |
-| Personal exam sheet (gitignored) | `cheatsheet/relapsa-exam-fa.md` |
 
 ## Mapping docs → code
 
-When implementing: models follow `docs/04-class-diagram.md` + `docs/05-database-tables.md`; API routes stay aligned with `apps/api/README.md` and the use-case triggers in `docs/02-use-cases.md`; screens follow `apps/mobile/README.md` and `docs/02` / `docs/03`.
+When implementing: models follow `docs/04-class-diagram.md` + `docs/05-database-tables.md`; API routes stay aligned with `apps/api/README.md` and the use-case triggers in `docs/02-use-cases.md`; screens follow `apps/mobile/README.md`, `docs/02` / `docs/03`, and `claude-handout/README.md`.
 
-## REA (competitive analysis)
+## UI and branding
 
-- How it works: [docs/howto/rea-setup.md](docs/howto/rea-setup.md)
-- TFIT APK is a **TWA** (`app.tfit.web.twa`) wrapping `https://web.tfit.app` — domain logic is not in the APK. Prefer web observation + store UX for features; keep notes in `docs/research/`.
-- Samsung Health APK: selective inspect only (large).
+Read `claude-handout/README.md` before changing the client. Organize production assets from `claude-handout/Relapsa-Branding/` into `apps/mobile/`; keep the master kit in the handout. Do not redraw the logo or keep the Expo starter look.
 
 ## Stack (frozen)
 
 Django + DRF · PostgreSQL (optional; SQLite default locally) · **SimpleJWT** · Expo + Expo Router. ADRs in `docs/adr/`.
 
-## Cheat sheet rule
-
-File `cheatsheet/relapsa-exam-fa.md` is the student’s Persian final-exam brain dump. It is **gitignored**.
-
-After any meaningful change to architecture docs or `apps/`, **update that cheat sheet in the same turn** (models, JWT, endpoints, screens, “استاد ممکنه بپرسه”). Never commit it.
-
 ## Hard limits
 
 - Product name: **Relapsa**.
-- Never commit APKs, decompiled source, or `cheatsheet/`.
+- Never commit APKs or decompiled source.
 - Prefer editing the five deliverables over adding new doc folders.
 - No CONTRIBUTING / CODE_OF_CONDUCT / giant README unless the student asks.

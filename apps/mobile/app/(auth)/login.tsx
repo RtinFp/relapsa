@@ -9,7 +9,6 @@ import {
   View,
 } from "react-native";
 
-import { getApiBaseUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 export default function LoginScreen() {
@@ -35,8 +34,7 @@ export default function LoginScreen() {
   return (
     <View style={styles.wrap}>
       <Text style={styles.brand}>Relapsa</Text>
-      <Text style={styles.sub}>Lesson 1 — talk to the API</Text>
-      <Text style={styles.meta}>{getApiBaseUrl()}</Text>
+      <Text style={styles.sub}>Sign in to continue</Text>
 
       <TextInput
         autoCapitalize="none"
@@ -71,7 +69,6 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, padding: 24, justifyContent: "center", gap: 12 },
   brand: { fontSize: 36, fontWeight: "700" },
   sub: { fontSize: 16, opacity: 0.7, marginBottom: 8 },
-  meta: { fontSize: 12, opacity: 0.5, marginBottom: 12 },
   input: {
     borderWidth: 1,
     borderColor: "#ccc",

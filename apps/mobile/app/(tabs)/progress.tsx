@@ -4,7 +4,7 @@ export default function ProgressScreen() {
   return (
     <View style={styles.wrap}>
       <Text style={styles.title}>Progress</Text>
-      <Text style={styles.sub}>Lesson later — UC5 report + charts</Text>
+      <Text style={styles.sub}>Progress summary is not connected yet.</Text>
     </View>
   );
 }

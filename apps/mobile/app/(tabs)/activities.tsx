@@ -4,7 +4,7 @@ export default function ActivitiesScreen() {
   return (
     <View style={styles.wrap}>
       <Text style={styles.title}>Activities</Text>
-      <Text style={styles.sub}>Lesson later — UC4 activity log</Text>
+      <Text style={styles.sub}>Activity log is not connected yet.</Text>
     </View>
   );
 }

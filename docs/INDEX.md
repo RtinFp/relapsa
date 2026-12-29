@@ -25,4 +25,4 @@ Progress: [Software-Engineering-Lab-Progress.md](Software-Engineering-Lab-Progre
 
 ## Other
 
-[brand.md](brand.md) · [research/](research/) · [howto/](howto/) · [adr/](adr/)
+[brand.md](brand.md) · [research/](research/) · [howto/stack.md](howto/stack.md) · [adr/](adr/) · [../claude-handout/README.md](../claude-handout/README.md)

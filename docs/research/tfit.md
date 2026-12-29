@@ -1,7 +1,7 @@
 # TFIT — research notes
 
-**Targets:** APK `rea/source/TFIT_base.apk` (local) + live web **https://web.tfit.app**  
-**Method:** REA/JADX on APK; logged-in browser walk (Cursor browser) on the web app.
+**Targets:** TFIT Android package `app.tfit.web.twa` + live web **https://web.tfit.app**  
+**Method:** APK inspect during session 01; logged-in browser walk on the web app.
 
 ## Package (APK)
 
