@@ -26,7 +26,26 @@ const FIELD_LABELS: Record<string, string> = {
   activity_type: "نوع فعالیت",
   duration_min: "مدت زمان",
   calories_burned: "کالری مصرفی",
+  name: "نام غذا",
+  calories: "کالری",
+  portion: "سهم",
+  note: "توضیح",
 };
+
+type SessionHandlers = {
+  getRefresh: () => Promise<string | null>;
+  onRefreshed: (access: string) => Promise<void>;
+  onExpired: () => Promise<void>;
+};
+
+let session: SessionHandlers | null = null;
+let renewed: { from: string; to: string } | null = null;
+let pendingRefresh: Promise<string | null> | null = null;
+
+export function setSessionHandlers(handlers: SessionHandlers | null) {
+  session = handlers;
+  renewed = null;
+}
 
 function translateCommonMessage(msg: string): string {
   const lower = msg.toLowerCase();
@@ -48,6 +67,13 @@ function translateCommonMessage(msg: string): string {
   }
   if (lower.includes("token") && lower.includes("not valid")) {
     return "نشست شما منقضی شده؛ لطفاً دوباره وارد شوید.";
+  }
+  const min = /greater than or equal to ([\d.]+)/.exec(lower);
+  if (min) return `مقدار باید حداقل ${min[1].replace(/\.$/, "")} باشد.`;
+  const max = /less than or equal to ([\d.]+)/.exec(lower);
+  if (max) return `مقدار باید حداکثر ${max[1].replace(/\.$/, "")} باشد.`;
+  if (lower.includes("must be greater than 0")) {
+    return "مقدار باید بیشتر از صفر باشد.";
   }
   return msg;
 }
@@ -82,10 +108,10 @@ function formatApiError(data: unknown, fallback: string): string {
   return fallback;
 }
 
-export async function api<T>(
+async function send(
   path: string,
-  { method = "GET", body, token }: RequestOptions = {},
-): Promise<T> {
+  { method = "GET", body, token }: RequestOptions,
+): Promise<Response> {
   const headers: Record<string, string> = {
     Accept: "application/json",
   };
@@ -96,15 +122,58 @@ export async function api<T>(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, {
+    return await fetch(`${API_URL}${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new Error("اتصال به سرور ریلپسا برقرار نشد. از روشن بودن API مطمئن شوید.");
+  }
+}
+
+async function refreshAccess(
+  handlers: SessionHandlers,
+  stale: string,
+): Promise<string | null> {
+  const refresh = await handlers.getRefresh();
+  if (refresh) {
+    const res = await send("/auth/refresh/", {
+      method: "POST",
+      body: { refresh },
+    });
+    if (res.ok) {
+      const { access } = (await res.json()) as { access: string };
+      renewed = { from: stale, to: access };
+      await handlers.onRefreshed(access);
+      return access;
+    }
+    if (res.status >= 500) {
+      throw new Error("خطای سرور رخ داد. کمی بعد دوباره تلاش کنید.");
+    }
+  }
+  renewed = null;
+  await handlers.onExpired();
+  return null;
+}
+
+export async function api<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const given = options.token;
+  // Only reuse a renewed token for the session it came from.
+  const token = given && renewed?.from === given ? renewed.to : given;
+  let res = await send(path, { ...options, token });
+
+  if (res.status === 401 && given && session) {
+    // Parallel requests share a single refresh call.
+    pendingRefresh ??= refreshAccess(session, given).finally(() => {
+      pendingRefresh = null;
+    });
+    const fresh = await pendingRefresh;
+    if (fresh) res = await send(path, { ...options, token: fresh });
   }
 
   const text = await res.text();
@@ -113,11 +182,14 @@ export async function api<T>(
     try {
       data = JSON.parse(text);
     } catch {
-      data = text;
+      data = null;
     }
   }
 
   if (!res.ok) {
+    if (res.status >= 500) {
+      throw new Error("خطای سرور رخ داد. کمی بعد دوباره تلاش کنید.");
+    }
     throw new Error(formatApiError(data, "درخواست ناموفق بود."));
   }
 

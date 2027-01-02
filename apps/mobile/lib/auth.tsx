@@ -10,7 +10,7 @@ import {
 } from "react";
 import { Platform } from "react-native";
 
-import { api, type TokenPair } from "./api";
+import { api, setSessionHandlers, type TokenPair } from "./api";
 
 const ACCESS_KEY = "relapsa_access";
 const REFRESH_KEY = "relapsa_refresh";
@@ -29,21 +29,24 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-async function saveTokens(tokens: TokenPair) {
+async function saveItem(key: string, value: string) {
   if (Platform.OS === "web") {
-    localStorage.setItem(ACCESS_KEY, tokens.access);
-    localStorage.setItem(REFRESH_KEY, tokens.refresh);
+    localStorage.setItem(key, value);
     return;
   }
-  await SecureStore.setItemAsync(ACCESS_KEY, tokens.access);
-  await SecureStore.setItemAsync(REFRESH_KEY, tokens.refresh);
+  await SecureStore.setItemAsync(key, value);
 }
 
-async function loadAccess(): Promise<string | null> {
+async function saveTokens(tokens: TokenPair) {
+  await saveItem(ACCESS_KEY, tokens.access);
+  await saveItem(REFRESH_KEY, tokens.refresh);
+}
+
+async function loadItem(key: string): Promise<string | null> {
   if (Platform.OS === "web") {
-    return localStorage.getItem(ACCESS_KEY);
+    return localStorage.getItem(key);
   }
-  return SecureStore.getItemAsync(ACCESS_KEY);
+  return SecureStore.getItemAsync(key);
 }
 
 async function clearTokens() {
@@ -62,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   const refreshMe = useCallback(async () => {
-    const token = await loadAccess();
+    const token = await loadItem(ACCESS_KEY);
     if (!token) {
       setAccessToken(null);
       setUser(null);
@@ -72,6 +75,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const me = await api<User>("/auth/me/", { token });
     setUser(me);
   }, []);
+
+  const signOut = useCallback(async () => {
+    await clearTokens();
+    setAccessToken(null);
+    setUser(null);
+  }, []);
+
+  useEffect(() => {
+    setSessionHandlers({
+      getRefresh: () => loadItem(REFRESH_KEY),
+      onRefreshed: (access) => saveItem(ACCESS_KEY, access),
+      onExpired: signOut,
+    });
+    return () => setSessionHandlers(null);
+  }, [signOut]);
 
   useEffect(() => {
     (async () => {
@@ -106,12 +124,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens({ access: data.access, refresh: data.refresh });
     setAccessToken(data.access);
     setUser({ id: data.id, email: data.email, created_at: data.created_at });
-  }, []);
-
-  const signOut = useCallback(async () => {
-    await clearTokens();
-    setAccessToken(null);
-    setUser(null);
   }, []);
 
   const value = useMemo(
