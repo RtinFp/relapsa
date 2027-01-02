@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 
 from .models import FoodItem, Meal
@@ -8,6 +9,12 @@ class FoodItemSerializer(serializers.ModelSerializer):
         model = FoodItem
         fields = ("id", "name", "calories", "portion")
         read_only_fields = ("id",)
+        extra_kwargs = {"calories": {"min_value": 0}}
+
+    def validate_portion(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Value must be greater than 0.")
+        return value
 
 
 class MealSerializer(serializers.ModelSerializer):
@@ -30,6 +37,7 @@ class MealSerializer(serializers.ModelSerializer):
     def get_total_calories(self, obj):
         return obj.total_calories()
 
+    @transaction.atomic
     def create(self, validated_data):
         items = validated_data.pop("food_items", [])
         meal = Meal.objects.create(**validated_data)
@@ -37,6 +45,7 @@ class MealSerializer(serializers.ModelSerializer):
             FoodItem.objects.create(meal=meal, **item)
         return meal
 
+    @transaction.atomic
     def update(self, instance, validated_data):
         items = validated_data.pop("food_items", None)
         for attr, value in validated_data.items():

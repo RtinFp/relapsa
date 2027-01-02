@@ -16,3 +16,7 @@ class ActivitySerializer(serializers.ModelSerializer):
             "created_at",
         )
         read_only_fields = ("id", "created_at")
+        extra_kwargs = {
+            "duration_min": {"min_value": 1},
+            "calories_burned": {"min_value": 0},
+        }
