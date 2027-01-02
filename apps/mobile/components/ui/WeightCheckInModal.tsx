@@ -29,7 +29,7 @@ export function WeightCheckInModal({
   }, [visible, profile?.weight_kg]);
 
   const parsed = parseNumberInput(weight);
-  const validWeight = Number.isFinite(parsed) && parsed > 20 && parsed < 400;
+  const validWeight = Number.isFinite(parsed) && parsed >= 25 && parsed <= 350;
   const preview = computeBmi(
     profile?.height_cm ?? null,
     validWeight ? parsed : null,
@@ -37,7 +37,7 @@ export function WeightCheckInModal({
 
   async function onSave() {
     if (!validWeight) {
-      setError("لطفاً وزن معتبر بر حسب کیلوگرم وارد کنید (مثلاً ۷۲.۵).");
+      setError("لطفاً وزن را بین ۲۵ تا ۳۵۰ کیلوگرم وارد کنید.");
       return;
     }
     setBusy(true);

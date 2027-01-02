@@ -13,7 +13,6 @@ import { I18nManager, Platform } from "react-native";
 if (Platform.OS === "web" && typeof document !== "undefined") {
   document.documentElement.dir = "rtl";
   document.documentElement.lang = "fa";
-  document.title = "Relapsa — ریلپسا";
 } else {
   I18nManager.allowRTL(true);
 }

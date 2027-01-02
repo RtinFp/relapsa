@@ -12,7 +12,7 @@ import {
   type Theme,
 } from "@react-navigation/native";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo } from "react";
@@ -28,8 +28,25 @@ export { ErrorBoundary } from "expo-router";
 
 SplashScreen.preventAutoHideAsync();
 
+const PAGE_TITLES: Record<string, string> = {
+  "/login": "ورود",
+  "/register": "ثبت‌نام",
+  "/onboarding": "تکمیل پروفایل",
+  "/": "خانه",
+  "/meals": "وعده‌ها",
+  "/activities": "فعالیت",
+  "/progress": "پیشرفت",
+  "/profile": "پروفایل",
+};
+
 function AppNavigator() {
   const { isDark, palette } = useAppTheme();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.title = `${PAGE_TITLES[pathname] ?? "صفحه پیدا نشد"} | Relapsa`;
+  }, [pathname]);
 
   const navTheme = useMemo<Theme>(() => {
     const base = isDark ? DarkTheme : DefaultTheme;
