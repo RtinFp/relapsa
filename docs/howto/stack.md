@@ -5,7 +5,7 @@
 | Layer | Choice | Status |
 |-------|--------|--------|
 | API | Django 5 + Django REST Framework | Working |
-| DB | SQLite (default) or PostgreSQL 16 via docker-compose | Working |
+| DB | SQLite | Working |
 | Auth | SimpleJWT (access + refresh) | ADR-001 |
 | Mobile | Expo + Expo Router | ADR-002 |
 | HTTP (mobile) | fetch helper with token refresh | Working |

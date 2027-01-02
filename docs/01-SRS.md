@@ -29,7 +29,7 @@ MVP: Django REST API + Expo client. It supports auth, health profiles, goals, me
 ## 2. Overall description
 
 ### 2.1 Product perspective
-The mobile client calls `/api/v1/` over HTTP during local development. Django REST Framework handles JSON serialization, permissions and CRUD. SimpleJWT provides authentication. Django ORM uses SQLite by default or PostgreSQL when configured. The seven application models are User, HealthProfile, Goal, Meal, FoodItem, Activity and ProgressReport.
+The mobile client calls `/api/v1/` over HTTP during local development. Django REST Framework handles JSON serialization, permissions and CRUD. SimpleJWT provides authentication. Django ORM uses SQLite. The seven application models are User, HealthProfile, Goal, Meal, FoodItem, Activity and ProgressReport.
 
 ### 2.2 Actors and user classes
 | Actor | Responsibilities |
@@ -43,7 +43,7 @@ A visitor and authenticated user can be the same person at different stages. The
 ### 2.3 Operating environment and interfaces
 - Backend: Python, Django 5.x, DRF, SimpleJWT, CORS middleware and python-dotenv.
 - Client: Expo 58, React Native, React, TypeScript, Expo Router and SecureStore. Exact client versions remain in `apps/mobile/package.json`.
-- Storage: SQLite for the simplest demo; Docker Compose provides optional PostgreSQL.
+- Storage: SQLite.
 - External interface: JSON REST routes with trailing slashes; protected routes require an access token.
 - Native token storage uses SecureStore; web uses localStorage. The profile API is separate from the goals API.
 

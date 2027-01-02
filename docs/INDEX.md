@@ -1,6 +1,6 @@
 # Relapsa — Docs
 
-**Stack:** Django + DRF · Expo · PostgreSQL/SQLite · SimpleJWT
+**Stack:** Django + DRF · Expo · SQLite · SimpleJWT
 
 ## Specs & diagrams
 

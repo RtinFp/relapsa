@@ -36,7 +36,7 @@ Fall off the plan → log it → get back on.
 
 - Backend: Django 5 + DRF + SimpleJWT
 - Mobile: Expo 58 + Expo Router + SecureStore
-- DB: SQLite by default; Postgres via `docker compose`
+- DB: SQLite
 - Tests: Django test runner, DRF APITestCase, coverage.py, Jest
 - Apps: accounts, profiles, nutrition, fitness, insights
 
@@ -77,14 +77,6 @@ npm run web
 
 Opens `http://localhost:8081`. Use `npm start` for Expo Go.  
 `EXPO_PUBLIC_API_URL` defaults to `http://127.0.0.1:8000/api/v1` (Android emulator: `http://10.0.2.2:8000/api/v1`).
-
-### Optional Postgres
-
-```bash
-docker compose up -d
-```
-
-Then set `DATABASE_URL=postgres://relapsa:relapsa@127.0.0.1:5432/relapsa` in `apps/api/.env` and migrate again.
 
 ## Tests
 

@@ -13,7 +13,7 @@ copy .env.example .env
 .\.venv\Scripts\python manage.py runserver
 ```
 
-Default DB is **SQLite** (`db.sqlite3`). For Postgres, start Docker Compose from repo root and set `DATABASE_URL` in `.env`.
+Data is stored in **SQLite** (`db.sqlite3`).
 
 ## API sketch
 
