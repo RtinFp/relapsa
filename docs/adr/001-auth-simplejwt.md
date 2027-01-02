@@ -13,6 +13,6 @@ Email + password with `djangorestframework-simplejwt` (access + refresh tokens).
 
 ## Consequences
 
-- Expo stores tokens in SecureStore.
-- Refresh flow required when access expires.
+- Expo stores tokens in SecureStore (localStorage on web).
+- `apps/mobile/lib/api.ts` refreshes the access token when it expires.
 - No phone OTP in MVP.

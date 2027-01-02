@@ -155,10 +155,10 @@ Source: `apps/api/accounts/models.py`. Extends Django `BaseUserManager`. Not a m
 | `id` | UUID | PK; uuid4 default; not editable |
 | `user_id` | UUID | Unique FK → User.id; OneToOne; required; CASCADE |
 | `gender` | varchar(32) | Blank allowed; default empty string; no enum |
-| `age` | PositiveInteger | Nullable; blank allowed; zero permitted |
-| `height_cm` | Float | Nullable; blank allowed; no positive constraint |
-| `weight_kg` | Float | Nullable; blank allowed; no positive constraint |
-| `ideal_weight_kg` | Float | Nullable; blank allowed; no positive constraint |
+| `age` | PositiveInteger | Nullable; blank allowed; API accepts 10–120 |
+| `height_cm` | Float | Nullable; blank allowed; API accepts 80–250 |
+| `weight_kg` | Float | Nullable; blank allowed; API accepts 25–350 |
+| `ideal_weight_kg` | Float | Nullable; blank allowed; API accepts 25–350 |
 | `updated_at` | DateTime | Required; auto_now |
 
 ### Project-defined methods / properties
@@ -189,7 +189,7 @@ Foreign-key columns are named `user_id` / `meal_id` in the DB; the Python attrib
 | `id` | UUID | PK; uuid4 default; not editable |
 | `user_id` | UUID | FK → User.id; required; CASCADE |
 | `type` | varchar(32) | GoalType choices; required |
-| `target_value` | Float | Nullable; blank allowed |
+| `target_value` | Float | Nullable; blank allowed; API requires > 0 |
 | `deadline` | Date | Nullable; blank allowed; no future-date constraint |
 | `created_at` | DateTime | Required; auto_now_add |
 
@@ -201,7 +201,7 @@ Foreign-key columns are named `user_id` / `meal_id` in the DB; the Python attrib
 
 ### Notes
 
-GoalType = lose_weight, gain_weight, maintain, build_muscle. No active/completed state or unique-current-goal constraint. Goal comparison is planned; progress_summary does not query Goal.
+GoalType = lose_weight, gain_weight, maintain, build_muscle. No active/completed state or unique-current-goal constraint. progress_summary does not query Goal; the Home screen shows the newest goal.
 
 Foreign-key columns are named `user_id` / `meal_id` in the DB; the Python attributes are `user` / `meal`. All undeclared nullability defaults to NOT NULL; “blank” is validation behavior, not SQL NULL. UUID defaults are Python-side. Choices are enforced by serializer/model validation, not an explicit DB CHECK in these migrations.
 
@@ -248,8 +248,8 @@ Foreign-key columns are named `user_id` / `meal_id` in the DB; the Python attrib
 | `id` | UUID | PK; uuid4 default; not editable |
 | `meal_id` | UUID | FK → Meal.id; required; CASCADE |
 | `name` | varchar(120) | Required |
-| `calories` | Float | Required; no positive constraint |
-| `portion` | Float | Default 1.0; no positive constraint |
+| `calories` | Float | Required; API requires ≥ 0 |
+| `portion` | Float | Default 1.0; API requires > 0 |
 
 ### Project-defined methods / properties
 
@@ -277,8 +277,8 @@ Foreign-key columns are named `user_id` / `meal_id` in the DB; the Python attrib
 | `user_id` | UUID | FK → User.id; required; CASCADE |
 | `performed_at` | DateTime | Required; no future-date constraint |
 | `activity_type` | varchar(16) | ActivityType choices; required |
-| `duration_min` | PositiveInteger | Required; zero allowed |
-| `calories_burned` | Float | Required; no positive constraint |
+| `duration_min` | PositiveInteger | Required; API requires ≥ 1 |
+| `calories_burned` | Float | Required; API requires ≥ 0 |
 | `note` | varchar(255) | Blank allowed; default empty string |
 | `created_at` | DateTime | Required; auto_now_add |
 
@@ -290,7 +290,7 @@ Foreign-key columns are named `user_id` / `meal_id` in the DB; the Python attrib
 
 ### Notes
 
-ActivityType = walk, run, gym, sport, other. Manual entry: no estimator, wearable model or exercise catalogue.
+ActivityType = walk, run, gym, sport, other. The model stores the given values. The client can estimate burn (`estimateActivityCalories` in `apps/mobile/lib/protocol.ts`).
 
 Foreign-key columns are named `user_id` / `meal_id` in the DB; the Python attributes are `user` / `meal`. All undeclared nullability defaults to NOT NULL; “blank” is validation behavior, not SQL NULL. UUID defaults are Python-side. Choices are enforced by serializer/model validation, not an explicit DB CHECK in these migrations.
 

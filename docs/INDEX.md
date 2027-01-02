@@ -20,9 +20,10 @@
 | 01 | [sessions/01-topic.md](sessions/01-topic.md) |
 | 02 | [sessions/02-requirements.md](sessions/02-requirements.md) |
 | 03 | [sessions/03-diagrams.md](sessions/03-diagrams.md) |
+| 04 | [sessions/04-testing.md](sessions/04-testing.md) |
 
 Progress: [Software-Engineering-Lab-Progress.md](Software-Engineering-Lab-Progress.md)
 
 ## Other
 
-[brand.md](brand.md) · [research/](research/) · [howto/stack.md](howto/stack.md) · [adr/](adr/) · [../claude-handout/README.md](../claude-handout/README.md)
+[brand.md](brand.md) · [research/](research/) · [howto/stack.md](howto/stack.md) · [adr/](adr/)

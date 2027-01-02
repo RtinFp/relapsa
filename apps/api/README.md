@@ -35,6 +35,22 @@ Base: `/api/v1/` (trailing slashes). Auth: **Bearer JWT** (SimpleJWT). Register/
 | `/reports/progress/` | GET | JWT | Live summary (does not save ProgressReport) |
 | `/suggestions/` | GET | JWT | Rule-based string hints |
 
+## Demo data
+
+```powershell
+.\.venv\Scripts\python manage.py seed_demo
+```
+
+Resets `demo@relapsa.test` (password `relapsa123`) with logs for the last 7 days.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python manage.py test
+.\.venv\Scripts\python -m coverage run manage.py test
+.\.venv\Scripts\python -m coverage report
+```
+
 ## Smoke
 
 ```powershell

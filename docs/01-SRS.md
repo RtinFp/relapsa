@@ -1,6 +1,6 @@
 # Software Requirements Specification — Relapsa
 
-**Course:** Software Engineering lab · **Version:** 2
+**Course:** Software Engineering lab · **Version:** 3
 
 ## 1. Introduction
 
@@ -8,9 +8,9 @@
 Relapsa helps a person record health measurements, meals and physical activity, then review a small progress summary. This SRS connects the lab requirements to the current implementation.
 
 ### 1.2 Scope
-MVP: Django REST API + Expo client. Backend supports auth, health profiles, goals, meal/activity logs and rule-based suggestions. Only authentication is wired in the mobile client; other tabs are placeholders.
+MVP: Django REST API + Expo client. It supports auth, health profiles, goals, meal/activity logs and rule-based suggestions. All screens in the Persian (RTL) client are connected to the API.
 
-**Out of scope:** diagnosis, wearables, coaches/live classes, payments, notifications, custom web dashboard. Maintenance is via Django Admin.
+**Out of scope:** diagnosis, wearables, coaches/live classes, payments, notifications, custom web dashboard. The Expo client also runs in a browser for demos. Maintenance is via Django Admin.
 
 ### 1.3 Definitions
 | Term | Meaning |
@@ -50,23 +50,23 @@ A visitor and authenticated user can be the same person at different stages. The
 ### 2.4 Constraints and assumptions
 - Layout stays `apps/api/` + `apps/mobile/`.
 - API must be reachable from the client (a phone cannot use the PC’s `127.0.0.1`).
-- Users enter measurements, calories and burn manually — no food catalogue or sensors.
+- Users enter measurements and food calories manually, with a few fixed presets in the client. The client suggests activity burn from a MET formula, and the user can override it. There is no food database or sensor input.
 - Schema comes from migrations.
 
 ## 3. Functional requirements
 
 | ID | Requirement and acceptance check | Use case | Code evidence | Status |
 |---|---|---|---|---|
-| FR-1 | The system shall register an account using a unique email and a password of at least 8 characters; return a user and token pair; create an empty profile. Check duplicate email/short password rejection. | UC1 | `apps/api/accounts/serializers.py`, `views.py`, `models.py`, `signals.py` | Backend + mobile auth |
-| FR-2 | The system shall authenticate active users, issue access/refresh tokens and expose the current user. Check invalid credentials and a protected request without a token. A refresh endpoint exists; automatic client refresh is not implemented. | UC1 | `apps/api/accounts/urls.py`, `views.py`; `apps/mobile/lib/auth.tsx` | Backend + mobile auth, refresh gap |
-| FR-3 | The system shall retrieve/update the current user's health profile and return BMI, category and completeness. Check absent metrics produce null BMI. | UC2 | `apps/api/profiles/models.py`, `serializers.py`, `views.py` | API only |
-| FR-4 | The system shall allow users to create/list/read/update/delete their own goals separately from profile updates. Check another user's goal is not accessible. | UC2 related subflow | `apps/api/profiles/models.py`, `views.py`, `urls.py` | API only |
-| FR-5 | The system shall manage meals with nested food items and return the sum of item calories. Check replacing an item list and deleting a meal. Portion is stored but not multiplied into totals. | UC3 | `apps/api/nutrition/models.py`, `serializers.py`, `views.py` | API only |
-| FR-6 | The system shall manage manual activity records containing time, type, duration and calories burned. Check records are assigned to the authenticated user. | UC4 | `apps/api/fitness/models.py`, `serializers.py`, `views.py` | API only |
-| FR-7 | The system shall return a live rolling seven-day summary with current BMI, calorie totals, balance and record counts. Check missing logs give zero totals. It shall not be described as a trend/history feature. | UC5 | `apps/api/insights/services.py:progress_summary`, `views.py` | API only; no snapshot insert |
-| FR-8 | The system shall return deterministic rule-based suggestions using profile/log data. Check rule priority and the optional BMI-category hint. | UC5 | `apps/api/insights/services.py:build_hints` | API only |
-| FR-9 | Protected domain requests shall operate on the authenticated user's records rather than accepting another owner from the client. Check two users cannot read or mutate each other's logs. | UC2–UC5 | `apps/api/{profiles,nutrition,fitness}/views.py`; `insights/views.py` | Queryset scoping present |
-| FR-10 | Staff with appropriate permissions shall maintain all seven domain models through Django Admin. Check ordinary non-staff access is rejected. | Supporting admin case | `apps/api/{accounts,profiles,nutrition,fitness,insights}/admin.py` | Admin registered |
+| FR-1 | The system shall register an account using a unique email and a password of at least 8 characters; return a user and token pair; create an empty profile. Check duplicate email/short password rejection. | UC1 | `apps/api/accounts/serializers.py`, `views.py`, `models.py`, `signals.py`; `apps/mobile/app/(auth)/register.tsx` | Done (API + client) |
+| FR-2 | The system shall authenticate active users, issue access/refresh tokens and expose the current user. Check invalid credentials and a protected request without a token. The client refreshes an expired access token automatically. | UC1 | `apps/api/accounts/urls.py`, `views.py`; `apps/mobile/lib/auth.tsx`, `api.ts` | Done (API + client) |
+| FR-3 | The system shall retrieve/update the current user's health profile and return BMI, category and completeness. Check absent metrics produce null BMI. | UC2 | `apps/api/profiles/models.py`, `serializers.py`, `views.py`; `apps/mobile/app/onboarding.tsx`, `(tabs)/profile.tsx` | Done (API + client) |
+| FR-4 | The system shall allow users to create/list/read/update/delete their own goals separately from profile updates. Check another user's goal is not accessible. | UC2 related subflow | `apps/api/profiles/models.py`, `views.py`, `urls.py`; `apps/mobile/app/(tabs)/profile.tsx` | Done (API + client) |
+| FR-5 | The system shall manage meals with nested food items and return the sum of item calories. Check replacing an item list and deleting a meal. Portion is stored but not multiplied into totals. | UC3 | `apps/api/nutrition/models.py`, `serializers.py`, `views.py`; `apps/mobile/app/(tabs)/meals.tsx` | Done (API + client) |
+| FR-6 | The system shall manage manual activity records containing time, type, duration and calories burned. Check records are assigned to the authenticated user. | UC4 | `apps/api/fitness/models.py`, `serializers.py`, `views.py`; `apps/mobile/app/(tabs)/activities.tsx` | Done (API + client) |
+| FR-7 | The system shall return a live rolling seven-day summary with current BMI, calorie totals, balance and record counts. Check missing logs give zero totals. The client also draws a 7-day calorie chart from the loaded logs. | UC5 | `apps/api/insights/services.py:progress_summary`, `views.py`; `apps/mobile/app/(tabs)/progress.tsx` | Done (API + client); no snapshot insert |
+| FR-8 | The system shall return deterministic rule-based suggestions using profile/log data. Check rule priority and the optional BMI-category hint. | UC5 | `apps/api/insights/services.py:build_hints`; `apps/mobile/lib/protocol.ts:localizeHint` | Done (API + client) |
+| FR-9 | Protected domain requests shall operate on the authenticated user's records rather than accepting another owner from the client. Check two users cannot read or mutate each other's logs. | UC2–UC5 | `apps/api/{profiles,nutrition,fitness}/views.py`; `insights/views.py` | Done; covered by tests |
+| FR-10 | Staff with appropriate permissions shall maintain all seven domain models through Django Admin. Check ordinary non-staff access is rejected. | Supporting admin case | `apps/api/{accounts,profiles,nutrition,fitness,insights}/admin.py` | Done |
 
 FR-4 is the separate goal API under UC2, not a sixth diagram.
 
@@ -76,12 +76,12 @@ FR-4 is the separate goal API under UC2, not a sixth diagram.
 |---|---|---|
 | NFR-1 Security | Hash passwords; require JWT on private APIs; isolate user data. | Hashing/JWT + scoped querysets present |
 | NFR-2 Privacy | Keep real health records and local DB files out of the public tree. | Local DB/env ignored |
-| NFR-3 Usability | Classmates can find the five deliverables from README. | Flat docs + linked diagrams |
-| NFR-4 Reliability | Rejected requests should not leave partial nested meal writes. | No explicit transaction around nested meal create/replace yet |
-| NFR-5 Validation | Reject non-positive / nonsense health and calorie values. | Negatives blocked on some ints; several floats still loose |
+| NFR-3 Usability | Classmates can find the five deliverables from README, and users get a Persian interface with clear errors. | Flat docs + linked diagrams; RTL client with Jalali dates |
+| NFR-4 Reliability | Rejected requests should not leave partial nested meal writes. | `transaction.atomic` around nested meal create/update |
+| NFR-5 Validation | Reject non-positive / nonsense health and calorie values. | Range checks in serializers and client forms |
 | NFR-6 Performance | Progress reads stay usable on a local demo DB. | Not benchmarked |
 | NFR-7 Maintainability | Clear app boundaries; docs match models/migrations. | Apps + schema docs match source |
-| NFR-8 Testability | Automated auth, ownership and summary tests. | Placeholder tests only |
+| NFR-8 Testability | Automated auth, ownership and summary tests. | Django/DRF tests in `apps/api/*/tests.py`; Jest tests in `apps/mobile/__tests__/` |
 
 ## 5. Data requirements and business rules
 
@@ -90,20 +90,21 @@ FR-4 is the separate goal API under UC2, not a sixth diagram.
 - Goal choices: lose_weight, gain_weight, maintain, build_muscle. Meal choices: breakfast, lunch, dinner, snack. Activity choices: walk, run, gym, sport, other.
 - BMI rounded to one decimal: &lt;18.5 underweight, &lt;25 normal, &lt;30 overweight, else obese. Missing/invalid height or missing/zero weight → null.
 - Profile `is_complete` is truthiness of age, height, weight and gender.
-- Meal calories = sum of item.calories (portion not multiplied).
+- Meal calories = sum of item.calories. Each value is the total for that row, so portion is not multiplied.
+- API limits: age 10–120, height 80–250 cm, weight 25–350 kg, goal target and portion > 0, duration ≥ 1 min, calories ≥ 0.
 - Ownership uses ORM cascade. Schema details: [DB tables](05-database-tables.md).
 
 ## 6. Current status and limitations
 
 | Area | Status |
 |---|---|
-| Mobile | Auth works. Profile / meals / activities / progress tabs are placeholders. |
-| Refresh | API refresh exists; client does not auto-refresh. |
-| Nutrition | Portion stored but not used in totals; nested meal write has no explicit transaction. |
+| Mobile | All screens connected; Persian RTL interface, light/dark theme. |
+| Refresh | Client refreshes expired access tokens automatically. |
+| Nutrition | Calories are entered as the row total; portion is informational. |
 | Progress | Live summary only — no ProgressReport insert, no goal compare, no weight history. |
 | Date windows | Summary uses rolling timestamps; hints use calendar dates; no upper bound. |
-| Validation | Some floats/zero values are still loose. |
-| Tests | Placeholder tests only. |
+| Validation | Limits live in serializers, not in DB constraints. |
+| Tests | Backend unit/API tests and frontend unit tests; no automated UI tests. |
 
 ## 7. Appendix — Persian requirements (session 02)
 
