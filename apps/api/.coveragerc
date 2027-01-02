@@ -1,0 +1,6 @@
+[run]
+source = accounts, profiles, nutrition, fitness, insights
+omit = */migrations/*, */tests.py
+
+[report]
+skip_empty = True
