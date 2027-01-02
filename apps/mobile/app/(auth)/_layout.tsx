@@ -1,10 +1,18 @@
 import { Stack } from "expo-router";
 
+import { useAppTheme } from "@/lib/theme";
+
 export default function AuthLayout() {
+  const { palette } = useAppTheme();
   return (
-    <Stack>
-      <Stack.Screen name="login" options={{ title: "Relapsa — Login" }} />
-      <Stack.Screen name="register" options={{ title: "Register" }} />
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: palette.bg },
+      }}
+    >
+      <Stack.Screen name="login" />
+      <Stack.Screen name="register" />
     </Stack>
   );
 }
